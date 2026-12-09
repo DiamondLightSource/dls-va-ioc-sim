@@ -48,6 +48,7 @@ The framework, in `src/dls_va_ioc_sim/`:
 | `gauge_records.py` | MKS 937B controllers, IMG/Pirani gauges, relays, and groups |
 | `fe_seq_records.py` | Valves, absorbers, shutters, their interlock chain, and groups |
 | `rga_records.py` | `rgamv2.template` - `:STA` only, and the `:PWRC` power cycle line |
+| `interlock_records.py` | `NX102_interlock` - constant, healthy; `:INTERFACE` is what screens need |
 | `rack_records.py` | The rack and the PLC: fans, 24 V supplies, PLC health. **No vacuum** |
 | `vacuum_sim.py` | Shared helpers: pressure range, log-space slide, noise |
 | `device_registry.py` | **Every builder template, in one table.** What a tag means |

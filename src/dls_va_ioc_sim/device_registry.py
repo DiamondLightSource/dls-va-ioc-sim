@@ -165,6 +165,17 @@ DEVICES = (
         label="RGAs",
     ),
     deviceTemplate(
+        tags=("dlsPLC.NX102_interlock",),
+        kind="interlock",
+        module="interlock_records",
+        className="interlockRecord",
+        section="interlocks",
+        label="interlocks",
+        # The template's own $(desc), written to :NAME.  Not a device name,
+        # so not cell-renamed.
+        macros=("desc",),
+    ),
+    deviceTemplate(
         tags=("ether_ip.EtherIPInit",),
         kind="plc",
         module="rack_records",
@@ -338,7 +349,6 @@ IGNORED_TAGS = {
     "FastVacuum.Master16": "fast vacuum detection, no class",
     "FastVacuum.auto_Channel16": "fast vacuum detection, no class",
     "FastVacuum.auto_ChannelUn": "fast vacuum detection, no class",
-    "dlsPLC.NX102_interlock": "PLC glue, no PLC here",
     "dlsPLC.NX102_readBool": "PLC glue, no PLC here",
     "dlsPLC.NX102_readReal": "PLC glue, no PLC here",
     "dlsPLC.NX102_digitalIn": "PLC glue, no PLC here",

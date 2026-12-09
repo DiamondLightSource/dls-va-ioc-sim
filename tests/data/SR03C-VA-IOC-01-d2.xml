@@ -29,6 +29,18 @@
 	<SR-VA.gaugeSet dom="SR03M" gc_no="51" id_a="51" id_b="52" name="GS_M_01" q="M"/>
 	<SR-VA.gaugeSet dom="SR03MS" gc_no="71" id_a="71" id_b="72" name="GS_MS_02" q="MS"/>
 	<SR-VA.gaugeSet dom="SR03MS" gc_no="81" id_a="81" id_b="82" name="GS_MS_03" q="MS"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03S-VA-IONP-01:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="1"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03S-VA-IONP-03:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="1"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03SM-VA-IONP-31:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="2"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03SM-VA-IONP-32:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="2"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03SM-VA-IONP-41:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="2"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03SM-VA-IONP-42:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="2"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03M-VA-IONP-51:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="3"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03M-VA-IONP-52:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="3"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03MS-VA-IONP-71:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="4"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03MS-VA-IONP-72:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="4"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03MS-VA-IONP-81:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="4"/>
+	<dlsPLC.NX102_interlock desc="MPS Interlock" device="SR03MS-VA-IONP-82:MPS_ILK" interlock="" port="VLVCC_01_EIP" tag="MPC" tagidx="4"/>
 	<!--<dlsPLC.NX102_readReal device="SR03I-VA-GCTLR-02:C1_RAW" name="PLC_COMBI01" port="VLVCC_01_EIP" tag="GCTLR_I_02.Comb[1]"/>-->
 	<!--<dlsPLC.NX102_readReal device="SR03I-VA-GCTLR-02:C2_RAW" name="PLC_COMBI02" port="VLVCC_01_EIP" tag="GCTLR_I_02.Comb[2]"/>-->
 	<!--<mks937a.mks937aGaugeEGU dom="SR03I" id="2" input="SR03I-VA-GCTLR-02:C1_RAW" name="GAUGE_I_02"/>-->

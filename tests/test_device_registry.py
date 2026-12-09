@@ -83,7 +83,9 @@ def test_the_rack_is_the_one_thing_with_macros():
     """Not a rule, a tripwire: every other template names its devices in full,
     so a second one turning up here is worth a look at whether `macros` is the
     right mechanism for it."""
-    assert [template.kind for template in MACRO_TEMPLATES] == ["commonD2"]
+    # interlock passes $(desc) through to :NAME - a plain attribute, not a
+    # device name, which is exactly what `macros` carries.
+    assert [template.kind for template in MACRO_TEMPLATES] == ["interlock", "commonD2"]
 
 
 def test_no_tag_means_two_things():

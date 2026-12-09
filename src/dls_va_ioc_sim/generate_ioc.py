@@ -190,7 +190,13 @@ class names:
         if prefix in self.byPrefix:
             return self.byPrefix[prefix]
 
-        parts = prefix.split("-")
+        # A device under another's name - SR03S-VA-IONP-01:MPS_ILK, an
+        # interlock on an ion pump - is named after its owner with the suffix
+        # camel-cased on: ionpS01MpsIlk.  A ':' cannot go in a variable.
+        owner, _, sub = prefix.partition(":")
+        subName = "".join(word.capitalize() for word in re.split(r"[^A-Za-z0-9]+", sub))
+
+        parts = owner.split("-")
         family = FAMILY_NAMES.get(parts[2] if len(parts) > 2 else "", "device")
         number = parts[3] if len(parts) > 3 else ""
 
@@ -203,7 +209,7 @@ class names:
         else:
             tag = parts[0]
 
-        name = f"{family}{tag}{number}"
+        name = f"{family}{tag}{number}{subName}"
         candidate, serial = name, 2
         while candidate in self.taken:
             candidate, serial = f"{name}_{serial}", serial + 1
@@ -241,6 +247,15 @@ DEVICE_SECTIONS = (
 # below and needs no tick: :STA is set once, at construction.
 # ---------------------------------------------------------------------------
 """, variable="rgas"),
+    deviceSection("interlocks", """
+# ---------------------------------------------------------------------------
+# PLC interlocks
+#
+# Constant and healthy - every bit 1, descriptions bit0..bit15, :INTERFACE
+# Resettable so a screen draws the interlock button.  Not on the vacuum
+# layout and never ticked - see interlock_records.
+# ---------------------------------------------------------------------------
+"""),
     deviceSection("rack", """
 # ---------------------------------------------------------------------------
 # The rack and the PLC

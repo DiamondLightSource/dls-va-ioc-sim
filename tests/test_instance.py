@@ -235,6 +235,24 @@ def test_a_diamond_two_cell_builds_its_own_rack_and_its_rga_heads(d2CellXml, tmp
     assert "SR99A-VA-RGA-02:PWRC" not in text
 
 
+def test_a_diamond_two_cell_builds_its_mps_interlocks(d2CellXml, tmp_path):
+    """dlsPLC.NX102_interlock, constant and healthy.  :INTERFACE is what a
+    screen needs to draw the interlock button at all; the device is written
+    whole into `device`, so the PVs hang off the ion pump's name."""
+    cli("generate", str(d2CellXml), "99", cwd=tmp_path)
+    database = tmp_path / "d2.db"
+    cli("dbdump", "sr99c-va-ioc-01-d2.py", str(database), cwd=tmp_path)
+    text = database.read_text()
+
+    for name in (
+        'record(mbbi, "SR99S-VA-IONP-01:MPS_ILK:INTERFACE")',
+        'record(longin, "SR99S-VA-IONP-01:MPS_ILK:RAWILK")',
+        'record(stringin, "SR99S-VA-IONP-01:MPS_ILK:ILK15:DESC")',
+        'record(mbbi, "SR99MS-VA-IONP-82:MPS_ILK:ILKSTA")',
+    ):
+        assert name in text
+
+
 def test_the_power_cycle_lines_land_on_heads_the_cell_declares(d2CellXml, tmp_path):
     """The check on the Diamond-II macro defaults, taken off the cell itself.
 
