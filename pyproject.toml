@@ -199,3 +199,11 @@ exclude = [
 # See https://github.com/DiamondLightSource/python-copier-template/issues/154
 # Remove this line to forbid private member access in tests
 "tests/**/*" = ["SLF001"]
+
+# softioc has no wheel for Python 3.14, so there it is built from source - and
+# build isolation compiles it against the newest epicscorelibs on the index,
+# while the lock installs an older one to run against.  The result will not
+# import (libdbCore.so.<newer>: cannot open shared object file).  Build it
+# against the epicscorelibs it will actually run with.
+[tool.uv.extra-build-dependencies]
+softioc = [{ requirement = "epicscorelibs", match-runtime = true }]
