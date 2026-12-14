@@ -133,6 +133,36 @@ def test_the_layout_is_marked_as_a_guess(declarations):
         assert f'#     gate("{valve.prefix}"),' in source
 
 
+def test_a_diamond_two_cell_is_laid_out_in_beam_order(d2CellXml):
+    """straight1 - 31 - girder1 - 32 - straight2 - 71 - girder2, the valves
+    numbered on their girder.  72 opens onto the next cell, which this IOC
+    does not have, so it is not a gate."""
+    source = generate(parseXml(d2CellXml, cell="99"))
+
+    assert (
+        "vacuum = vacuumLayout(\n"
+        "    sr99s,\n"
+        '    gate("SR99SM-VA-VALVE-31"),\n'
+        "    sr99sm,\n"
+        '    gate("SR99SM-VA-VALVE-32"),\n'
+        "    sr99m,\n"
+        '    gate("SR99MS-VA-VALVE-71"),\n'
+        "    sr99ms,\n"
+        ")"
+    ) in source
+    for name in ("SR99SM-VA-VALVE-41", "SR99MS-VA-VALVE-81", "SR99MS-VA-VALVE-72"):
+        assert f'#     gate("{name}"),' in source
+
+
+def test_the_beam_order_follows_the_cells_own_domains(d2CellXml, tmp_path):
+    xml = tmp_path / "SR03C-VA-IOC-01.xml"
+    xml.write_text(d2CellXml.read_text().replace('girder1="SM"', 'girder1="ZZ"'))
+
+    # Valve 31 is then SR99ZZ-VA-VALVE-31, which this XML does not build: no
+    # beam order rather than one with a gate onto nothing.
+    assert parseXml(xml, cell="99").beamOrder() is None
+
+
 def test_every_valve_is_built_even_though_none_is_a_gate(declarations):
     source = generate(declarations)
     for valve in declarations.valves:

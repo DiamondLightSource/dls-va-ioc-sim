@@ -79,6 +79,18 @@ NOMINAL_PRESSURE = 7.0e-10
 LITRES_PER_PUMP = 2.5
 MINIMUM_LITRES = 10.0
 
+# A Diamond-II cell's beam order, read off its `<SR-VA.commonD2 .../>`: each
+# domain macro, then the sector valve after it, numbered on the girder that
+# carries it as SR$(cell)$(<girder>)-VA-VALVE-<number>.  Girder 2's own valve,
+# 72, opens onto the next cell, which is not in this IOC, so it is not a gate:
+# a valve with pipe on one side of it only has no gate entry (vacuumLayout).
+D2_BEAM_ORDER = (
+    ("straight1", ("girder1", "31")),
+    ("girder1", ("girder1", "32")),
+    ("straight2", ("girder2", "71")),
+    ("girder2", None),
+)
+
 
 def renameCell(name, cell):
     """Move a device name into a cell that does not exist."""
@@ -246,6 +258,35 @@ class xmlDeclarations:
             domain = name.split("-")[0]
             if domain not in order:
                 order.append(domain)
+        return order
+
+    def beamOrder(self):
+        """The cell's domains in beam order, each with the valve after it.
+
+        [(domain, valve or None), ...] for a Diamond-II cell whose commonD2
+        names its four domains and whose XML builds the three sector valves
+        between them - otherwise None, and the layout is a guess per domain.
+        The domains come off the cell's own XML, never a default.
+        """
+        racks = self.devicesOfKind("commonD2")
+        if len(racks) != 1:
+            return None
+        rack = racks[0]
+        cell = rack.prefix[:-1]             # SR03C -> SR03
+        domains = {macro: cell + value
+                   for macro, value in rack.arguments.items()}
+        order = []
+        for macro, valve in D2_BEAM_ORDER:
+            if macro not in domains:
+                return None
+            name = None
+            if valve is not None:
+                girder, number = valve
+                name = f"{domains[girder]}-VA-VALVE-{number}"
+            order.append((domains[macro], name))
+        built = {valve.prefix for valve in self.valves}
+        if any(name is not None and name not in built for _, name in order):
+            return None
         return order
 
     def volumeGuess(self, domain):

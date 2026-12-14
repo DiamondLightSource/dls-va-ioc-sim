@@ -324,18 +324,26 @@ def _comment(text, prefix="# "):
 
 
 def layoutSource(declarations, naming=None):
-    """The vacuum layout section: one volume per domain, and no gates.
+    """The vacuum layout section: one volume per domain.
 
     This is the part of a builder XML that is not in a builder XML.  What is
     generated is somewhere to start that runs - every device on a volume, so
     nothing freezes, and a gas load that puts each domain at a believable
-    pressure - not a description of the beam pipe.
+    pressure - not a description of the beam pipe.  A Diamond-II cell is put
+    in beam order with its sector valves as gates (xmlDeclarations.beamOrder);
+    anything else is a volume per domain, joined by nothing.
     """
     naming = naming or names()
     lines = []
     volumes = []
+    beam = declarations.beamOrder() or []
+    after = dict(beam)
+    domains = [domain for domain, _ in beam]
+    domains += [domain for domain in declarations.domains()
+                if domain not in domains]
+    gates = set()
 
-    for domain in declarations.domains():
+    for domain in domains:
         guess = declarations.volumeGuess(domain)
         variable = domain.lower().replace("-", "_")
         volumes.append(variable)
@@ -353,13 +361,22 @@ def layoutSource(declarations, naming=None):
     lines.append("vacuum = vacuumLayout(")
     for index, variable in enumerate(volumes):
         lines.append(f"    {variable},")
-        if index < len(volumes) - 1:
+        if index == len(volumes) - 1:
+            break
+        valve = after.get(domains[index])
+        if valve is not None:
+            gates.add(valve)
+            lines.append(f'    gate("{valve}"),')
+        else:
             lines.append("    # a gate() goes here if a valve joins these two")
     lines.append(")")
-    lines.append("")
-    lines.append("# The valves this IOC builds, none of them yet a gate:")
-    for valve in declarations.valves:
-        lines.append(f'#     gate("{valve.prefix}"),')
+    others = [valve.prefix for valve in declarations.valves
+              if valve.prefix not in gates]
+    if others:
+        lines.append("")
+        lines.append("# The valves this IOC builds that are not a gate:")
+        for name in others:
+            lines.append(f'#     gate("{name}"),')
     return "\n".join(lines), volumes
 
 
@@ -606,9 +623,10 @@ def generate(declarations, iocName=None, instance=None):
 # says which devices exist and which groups they are in; it says nothing about
 # which valve stands between which two lengths of pipe, how many litres a
 # section holds or what it outgasses.  On the real machine that comes off a
-# P&ID.  What is below is one volume per domain, joined by nothing, with
-# capacities from the number of supplies and gas loads chosen to settle each
-# domain near 7e-10 mbar - enough to run, not enough to believe.
+# P&ID.  What is below is one volume per domain - a Diamond-II cell's in beam
+# order, joined by its sector valves 31, 32 and 71; anything else joined by
+# nothing - with capacities from the number of supplies and gas loads chosen
+# to settle each domain near 7e-10 mbar - enough to run, not enough to believe.
 #
 # To make it the machine:
 #
