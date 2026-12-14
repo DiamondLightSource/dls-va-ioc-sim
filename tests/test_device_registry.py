@@ -55,6 +55,8 @@ def test_every_device_class_takes_just_a_name(template):
     assert parameters, f"{template.className} takes no name"
     assert parameters[0].default is inspect.Parameter.empty
     for parameter in parameters[1:]:
+        if parameter.name in template.requiredMacros:
+            continue  # always passed: the parse refuses a cell without it
         assert parameter.default is not inspect.Parameter.empty, (
             f"{template.className} needs {parameter.name} passed in, so it "
             "cannot be built from the table alone"
@@ -79,13 +81,33 @@ def test_every_macro_is_an_optional_argument_of_its_class(template):
         assert parameters[macro].default is not inspect.Parameter.empty
 
 
+REQUIRED_MACRO_TEMPLATES = [t for t in DEVICES if t.requiredMacros]
+
+
+@pytest.mark.parametrize("template", REQUIRED_MACRO_TEMPLATES, ids=lambda t: t.kind)
+def test_every_required_macro_is_a_required_keyword_of_its_class(template):
+    """A required macro has no default anywhere - not in the builder class,
+    and not here, where a default would simulate one cell with another's
+    devices.  Keyword-only, because the parse passes it by name."""
+    parameters = inspect.signature(template.cls).parameters
+
+    for macro in template.requiredMacros:
+        assert macro in parameters, f"{template.className} takes no {macro}"
+        assert parameters[macro].default is inspect.Parameter.empty, (
+            f"{template.className} defaults {macro}, which has to come off the "
+            "cell's own XML"
+        )
+        assert parameters[macro].kind is inspect.Parameter.KEYWORD_ONLY
+
+
 def test_the_rack_is_the_one_thing_with_macros():
     """Not a rule, a tripwire: every other template names its devices in full,
     so a second one turning up here is worth a look at whether `macros` is the
     right mechanism for it."""
     # interlock passes $(desc) through to :NAME - a plain attribute, not a
     # device name, which is exactly what `macros` carries.
-    assert [template.kind for template in MACRO_TEMPLATES] == ["interlock", "commonD2"]
+    assert [template.kind for template in MACRO_TEMPLATES] == ["interlock"]
+    assert [template.kind for template in REQUIRED_MACRO_TEMPLATES] == ["commonD2"]
 
 
 def test_no_tag_means_two_things():

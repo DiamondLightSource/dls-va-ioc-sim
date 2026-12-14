@@ -100,6 +100,12 @@ class deviceTemplate(templateBase):
     means, and how the builder class the XML expands through will do it.  The
     values are macro text and are *not* cell-renamed: they are domain letters
     and the like, not device names.
+
+    `requiredMacros` are the same, except that a cell has to quote every one of
+    them and the parse refuses one that does not.  They are for macros the
+    builder class makes mandatory and the IOC's own XML supplies per cell, like
+    commonD2's domains: there is no default that is right for every cell, so a
+    default here would quietly simulate one cell with another's devices.
     """
 
     attribute: str = "device"
@@ -107,6 +113,7 @@ class deviceTemplate(templateBase):
     variableStem: str | None = None
     label: str = "devices"
     macros: tuple[str, ...] = ()
+    requiredMacros: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -205,13 +212,11 @@ DEVICES = (
         section="rack",
         variableStem="common",
         label="racks",
-        # commonD2.xml writes its three RGA power cycle lines as
-        # device="SR$(cell)$(straight1)-VA-RGA-01" and so on, where common.xml
-        # writes S, A and A in full.  The cells written so far quote none of
-        # the three, so they come from the builder class this expands through;
-        # a cell that does quote one is honoured here.  See commonD2Record for
-        # what they default to and why.
-        macros=("straight1", "girder1", "girder2"),
+        # commonD2.xml writes its RGA power cycle lines through these macros.
+        # They are different in every cell and SR-VA's builder class makes all
+        # four mandatory, so they come off the cell's own XML or not at all.
+        # See D2_POWER_CYCLED_RGAS in rack_records.
+        requiredMacros=("straight1", "straight2", "girder1", "girder2"),
     ),
 )
 

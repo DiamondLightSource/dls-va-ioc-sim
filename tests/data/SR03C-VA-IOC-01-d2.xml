@@ -18,11 +18,12 @@
 	<asyn.AsynIP name="MPC_MS_71_PORT" port="192.168.3.12:7006"/>
 	<asyn.AsynIP name="MPC_MS_81_PORT" port="192.168.3.12:7007"/>
 	<asyn.AsynIP name="RGA_S_01_PORT" port="sr03s-va-rga-01:10014"/>
-	<asyn.AsynIP name="RGA_SM_01_PORT" port="sr03sm-va-rga-01:10014"/>
-	<asyn.AsynIP name="RGA_MS_01_PORT" port="sr03ms-va-rga-01:10014"/>
+	<asyn.AsynIP name="RGA_SM_31_PORT" port="sr03sm-va-rga-31:10014"/>
+	<asyn.AsynIP name="RGA_M_51_PORT" port="sr03m-va-rga-51:10014"/>
+	<asyn.AsynIP name="RGA_MS_71_PORT" port="sr03ms-va-rga-71:10014"/>
 	<FINS.FINSUDPInit ip="192.168.3.10" name="VLVCC_01_FINS" simulation="None"/>
 	<ether_ip.EtherIPInit device="SR03C-VA-VLVCC-01" ip="192.168.3.10" name="VLVCC_01.INFO" port="VLVCC_01_EIP"/>
-	<SR-VA.commonD2 dom="SR03C" name="COMMON" serverip="172.23.194.157 172.23.194.216 172.23.194.105"/>
+	<SR-VA.commonD2 dom="SR03C" girder1="SM" girder2="MS" name="COMMON" serverip="172.23.194.157 172.23.194.216 172.23.194.105" straight1="S" straight2="M"/>
 	<SR-VA.gaugeSet dom="SR03S" gc_no="01" id_a="01" id_b="02" name="GS_S_01" q="S"/>
 	<SR-VA.gaugeSet dom="SR03SM" gc_no="31" id_a="31" id_b="32" name="GS_SM_31" q="SM"/>
 	<SR-VA.gaugeSet dom="SR03SM" gc_no="41" id_a="41" id_b="42" name="GS_SM_41" q="SM"/>
@@ -72,8 +73,9 @@
 	<dlsPLC.NX102_vacValveDebounce ILKNUM="1" device="SR03MS-VA-VALVE-81" name="V_MS_81" port="VLVCC_01_EIP" tag="V" tagidx="5"/>
 	<dlsPLC.NX102_vacValveDebounce ILKNUM="1" device="SR03MS-VA-VALVE-72" name="V_MS_72" port="VLVCC_01_EIP" tag="V" tagidx="6"/>
 	<rgamv2.rgamv2 device="SR03S-VA-RGA-01" ipPort="RGA_S_01_PORT" name="RGA_S_01"/>
-	<rgamv2.rgamv2 device="SR03SM-VA-RGA-01" ipPort="RGA_SM_01_PORT" name="RGA_SM_01"/>
-	<rgamv2.rgamv2 device="SR03MS-VA-RGA-01" ipPort="RGA_MS_01_PORT" name="RGA_MS_01"/>
+	<rgamv2.rgamv2 device="SR03SM-VA-RGA-31" ipPort="RGA_SM_31_PORT" name="RGA_SM_31"/>
+	<rgamv2.rgamv2 device="SR03M-VA-RGA-51" ipPort="RGA_M_51_PORT" name="RGA_M_51"/>
+	<rgamv2.rgamv2 device="SR03MS-VA-RGA-71" ipPort="RGA_MS_71_PORT" name="RGA_MS_71"/>
 	<vacuumSpace.spaceTemplate device="SR03S-VA-SPACE-01" gauge="SR03S-VA-GGAUG-01" img="SR03S-VA-GIMG-01" ionp="SR03S-VA-GIONP-01" pirg="SR03S-VA-GPIRG-01" valve="SR03S-VA-GVALV-01"/>
 	<vacuumSpace.spaceTemplate device="SR03SM-VA-SPACE-01" gauge="SR03SM-VA-GGAUG-01" img="SR03SM-VA-GIMG-01" ionp="SR03SM-VA-GIONP-01" pirg="SR03SM-VA-GPIRG-01" valve="SR03SM-VA-GVALV-01"/>
 	<vacuumSpace.spaceTemplate device="SR03M-VA-SPACE-01" gauge="SR03M-VA-GGAUG-01" img="SR03M-VA-GIMG-01" ionp="SR03M-VA-GIONP-01" pirg="SR03M-VA-GPIRG-01" valve="SR03M-VA-GVALV-01"/>

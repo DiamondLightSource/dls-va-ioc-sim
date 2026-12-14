@@ -61,25 +61,22 @@ DUPLEX_SUPPLIES = (
 )
 POWER_CYCLED_RGAS = ("S-VA-RGA-01", "A-VA-RGA-01", "A-VA-RGA-02")
 
-# Diamond-II moves the heads onto RGA-01 in a straight and two girder domains,
-# and - unlike common.xml, which writes S, A and A in full - names them through
-# macros:
+# Diamond-II writes its power cycle lines through macros rather than in full,
+# one line of etc/makeIocs/commonD2.xml for each of these:
 #
-#     device="SR$(cell)$(straight1)-VA-RGA-01"     and the same for the girders
+#     device="SR$(cell)$(<macro>)-VA-RGA-<number>"
 #
-# So these three are *macro defaults*, not device names: the values SR-VA's
-# commonD2 builder class gives $(straight1), $(girder1) and $(girder2) for a
-# cell that does not quote them, which is every D2 cell written so far.  A
-# cell that does quote one overrides it - see commonD2Record, which takes all
-# three - and `SR-VA.commonD2`'s registry entry reads them off the XML.
-#
-# They are what SR03C declares as its three rgamv2 heads, which is the check:
-# the power cycle lines have to land on heads the same cell declares, and
-# test_the_power_cycle_lines_land_on_heads_the_cell_declares asserts it off
-# the fixture rather than off this tuple.
-D2_STRAIGHT1 = "S"
-D2_GIRDER1 = "SM"
-D2_GIRDER2 = "MS"
+# so the D2 table is (macro, number) and the domain comes from the macro.
+D2_POWER_CYCLED_RGAS = (
+    ("straight1", "01"),
+    ("girder1", "31"),
+    ("straight2", "51"),
+    ("girder2", "71"),
+)
+
+# The four domains themselves are *not* here: they differ in every cell and
+# come off that cell's own `<SR-VA.commonD2 .../>` element, which SR-VA's
+# builder class requires to give all four.
 
 
 class plcInfoRecord:
@@ -304,31 +301,47 @@ class commonRecord:
 class commonD2Record(commonRecord):
     """The Diamond-II rack - SR-VA.commonD2, etc/makeIocs/commonD2.xml.
 
-    The same rack, and almost the same class: the two files differ in three
-    lines out of thirty, which are the RGA power cycle devices.  Subclassing
-    rather than passing the names in keeps the generated instance saying which
-    of the two files a cell was built from, the way the XML does - SR-VA models
-    this as two templates and one builder object apiece, and so does this.
+    The same rack, and almost the same class: the two files differ only in
+    their RGA power cycle lines.  Subclassing rather than passing the names in
+    keeps the generated instance saying which of the two files a cell was
+    built from, the way the XML does - SR-VA models this as two templates and
+    one builder object apiece, and so does this.
 
-    Where common.xml writes those three devices in full, commonD2.xml writes
-    them through `$(straight1)`, `$(girder1)` and `$(girder2)`, so they are
-    arguments here rather than a constant.  A cell that quotes one on its
-    `<SR-VA.commonD2 .../>` element gets it; every cell written so far quotes
-    none, and gets the defaults above - which is what a macro with a default
-    means, and what the builder class this expands through will do.
+    Where common.xml writes those devices in full (POWER_CYCLED_RGAS),
+    commonD2.xml writes them through `$(straight1)`, `$(straight2)`,
+    `$(girder1)` and `$(girder2)` (D2_POWER_CYCLED_RGAS), so the macros are
+    arguments here - required, and taken from the cell's own
+    `<SR-VA.commonD2 .../>` element, because they differ from cell to cell
+    and the builder class insists on all four.
 
-    They are the one thing to change if those macros settle differently.
+    A change to commonD2.xml's power cycle lines is a change to
+    D2_POWER_CYCLED_RGAS, and a new macro is a new argument here and in the
+    registry entry's `macros`.
     """
 
     def __init__(
-        self, dom, straight1=D2_STRAIGHT1, girder1=D2_GIRDER1, girder2=D2_GIRDER2
+        self,
+        dom,
+        *,
+        straight1,
+        straight2,
+        girder1,
+        girder2,
     ):
+        domains = {
+            "straight1": straight1,
+            "straight2": straight2,
+            "girder1": girder1,
+            "girder2": girder2,
+        }
         super().__init__(
             dom,
             rgas=tuple(
-                f"{domain}-VA-RGA-01" for domain in (straight1, girder1, girder2)
+                f"{domains[macro]}-VA-RGA-{number}"
+                for macro, number in D2_POWER_CYCLED_RGAS
             ),
         )
         self.straight1 = straight1
+        self.straight2 = straight2
         self.girder1 = girder1
         self.girder2 = girder2

@@ -104,14 +104,20 @@ deviceTemplate(
     section="rack",                # which banner it is generated under
     variableStem="common",         # optional: for a name with no family in it
     label="racks",                 # what the parse report calls these
-    macros=("straight1",),         # optional: attributes passed on as kwargs
+    macros=("desc",),              # optional: attributes passed on as kwargs
+    requiredMacros=("straight1",), # the same, but the cell must give them
 ),
 ```
 
-`macros` is for a template that writes its device names through `$(macro)`
-rather than in full — only `SR-VA.commonD2` does so far. Each one a cell quotes
-is passed to the class as a keyword argument; each one it does not is left to
-the class's own default, which is what a `$(name=default)` in a template means.
+`macros` are further attributes passed to the class as keyword arguments. Each
+one a cell quotes is passed; each one it does not is left to the class's own
+default, which is what a `$(name=default)` in a template means.
+
+`requiredMacros` are for values the IOC's own XML supplies per cell and the
+builder class makes mandatory — `SR-VA.commonD2`'s four domains. **Never give
+those a default**: it would simulate one cell with another cell's devices, and
+nothing would look wrong. The class takes them keyword-only with no default,
+and the parse refuses a cell that leaves one out.
 
 That one entry is enough for the parse to read it, the report to count it, the
 generated instance to import and call it, and `dls-va-ioc-sim run` to build it.
@@ -810,17 +816,18 @@ sets its own port, so it needs only the two `EPICS_CAS_*` lines above.
   it may grow a dependency on a volume. If one ever has to move, give the class
   a `tick()` and put it on the instance's tick list. **Both of SR-VA's rack
   files are read** — `common.xml` and the Diamond-II `commonD2.xml` that is
-  replacing it — because cells are moving over one at a time. They differ in
-  exactly three lines, the RGA power cycle devices, and the difference is not
-  just which heads: `common.xml` writes `SR$(cell)S-VA-RGA-01` and names them
-  in full, while `commonD2.xml` writes `SR$(cell)$(straight1)-VA-RGA-01` and
-  gets the domain from a macro the cell does not quote. **Python has no macro
+  replacing it — because cells are moving over one at a time. They differ only in
+  the RGA power cycle devices, and the difference is not just which heads:
+  `common.xml` writes `SR$(cell)S-VA-RGA-01` and names them in full, while
+  `commonD2.xml` writes `SR$(cell)$(straight1)-VA-RGA-01` and gets the domain
+  from a macro the cell XML gives. **Python has no macro
   expansion**, so those three cannot be carried as `"$(straight1)-VA-RGA-01"` —
   that builds a record actually called `SR03$(straight1)-VA-RGA-01`. They are
-  `commonD2Record`'s `straight1`/`girder1`/`girder2` arguments instead,
-  defaulted to what SR-VA's `commonD2` builder class gives them and overridable
-  from the XML by a cell that quotes one. A wrong default is invisible — three
-  good records for heads that do not exist — so
+  `D2_POWER_CYCLED_RGAS`, a (macro, number) table, and `commonD2Record`'s
+  required `straight1`/`straight2`/`girder1`/`girder2` arguments, which come
+  off the cell's own `<SR-VA.commonD2/>` element — they differ in every cell,
+  so there are deliberately no defaults. A wrong number in the table is
+  invisible — good records for heads that do not exist — so
   `test_the_power_cycle_lines_land_on_heads_the_cell_declares` checks every
   `:PWRC` against the `rgamv2` heads the same XML declares, rather than against
   the constant.

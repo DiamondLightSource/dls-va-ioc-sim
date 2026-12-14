@@ -213,9 +213,9 @@ def test_the_rack_and_the_plc_reach_the_database(generated, tmp_path):
 
 def test_a_diamond_two_cell_builds_its_own_rack_and_its_rga_heads(d2CellXml, tmp_path):
     """The other rack file, end to end.  D2 moves the power cycle lines onto
-    RGA-01 in a straight and two girder domains, and declares its heads as
-    rgamv2 rather than rga - which is the only fixture that builds an
-    rgaRecord at all."""
+    RGA-01, -31, -51 and -71 across two straights and two girders, and
+    declares its heads as rgamv2 rather than rga - which is the only fixture
+    that builds an rgaRecord at all."""
     cli("generate", str(d2CellXml), "99", cwd=tmp_path)
     database = tmp_path / "d2.db"
     cli("dbdump", "sr99c-va-ioc-01-d2.py", str(database), cwd=tmp_path)
@@ -223,9 +223,10 @@ def test_a_diamond_two_cell_builds_its_own_rack_and_its_rga_heads(d2CellXml, tmp
 
     for name in (
         'record(ao, "SR99S-VA-RGA-01:PWRC")',
-        'record(ao, "SR99SM-VA-RGA-01:PWRC")',
-        'record(ao, "SR99MS-VA-RGA-01:PWRC")',
-        'record(longin, "SR99MS-VA-RGA-01:STA")',
+        'record(ao, "SR99SM-VA-RGA-31:PWRC")',
+        'record(ao, "SR99M-VA-RGA-51:PWRC")',
+        'record(ao, "SR99MS-VA-RGA-71:PWRC")',
+        'record(longin, "SR99MS-VA-RGA-71:STA")',
         'record(bi, "SR99C-VA-FANC-01:STA")',
         'record(ai, "SR99C-VA-PSU-02:2:VOLTAGE")',
     ):
@@ -254,18 +255,14 @@ def test_a_diamond_two_cell_builds_its_mps_interlocks(d2CellXml, tmp_path):
 
 
 def test_the_power_cycle_lines_land_on_heads_the_cell_declares(d2CellXml, tmp_path):
-    """The check on the Diamond-II macro defaults, taken off the cell itself.
+    """The check on D2_POWER_CYCLED_RGAS, taken off the cell itself.
 
-    `common.xml` writes its three RGA power cycle devices in full, so what
-    `commonRecord` builds is a fact.  `commonD2.xml` writes them through
-    `$(straight1)`, `$(girder1)` and `$(girder2)`, which the cell XML does not
-    quote - they come from the builder class it expands through, and what
-    `commonD2Record` defaults them to is a statement about that class.
-
-    A wrong default is invisible: it builds three perfectly good records for
-    heads that do not exist, on a screen that then shows three dead buttons.
-    So rather than assert the names this framework chose, assert that every
-    `:PWRC` it built belongs to an RGA head *the same XML declares*.
+    `commonD2.xml` writes its power cycle devices as a domain macro and a
+    number, and the cell XML gives the domains.  A wrong number in the table
+    is invisible: it builds perfectly good records for heads that do not
+    exist, on a screen that then shows dead buttons.  So rather than assert
+    the names, assert that every `:PWRC` built belongs to an RGA head *the
+    same XML declares*.
     """
     from dls_va_ioc_sim.builder_xml import parseXml
 
@@ -284,8 +281,7 @@ def test_the_power_cycle_lines_land_on_heads_the_cell_declares(d2CellXml, tmp_pa
     assert powerCycled <= declared, (
         "the rack drives heads this cell does not declare: "
         + ", ".join(sorted(powerCycled - declared))
-        + " - the $(straight1)/$(girder1)/$(girder2) defaults in rack_records "
-        "disagree with the builder class"
+        + " - D2_POWER_CYCLED_RGAS in rack_records disagrees with commonD2.xml"
     )
 
 

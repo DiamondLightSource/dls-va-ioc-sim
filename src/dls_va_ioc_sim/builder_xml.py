@@ -159,9 +159,8 @@ class deviceDeclaration:
     way an ion pump supply or a gauge set does.
 
     `arguments` are the template's macros, and only the ones the cell actually
-    quoted: `commonD2.xml` writes its RGA power cycle lines through
-    `$(straight1)` and friends, and a cell that names one is honoured while a
-    cell that names none gets the record class's own defaults.
+    quoted.  A required macro is always among them - a cell that leaves one
+    out is refused at the parse, not simulated with a guess.
     """
 
     prefix: str
@@ -375,6 +374,17 @@ def parseXml(path, cell=None):
             # letter or a tag name, not a device name.
             macros = {name: element.get(name) for name in template.macros
                       if element.get(name)}
+            missing = [name for name in template.requiredMacros
+                       if not element.get(name)]
+            if missing:
+                raise ValueError(
+                    f"<{element.tag} {template.attribute}="
+                    f"\"{element.get(template.attribute)}\"> does not give "
+                    + ", ".join(missing)
+                    + " - the builder class requires them and they differ "
+                    "from cell to cell, so they cannot be defaulted here")
+            macros.update({name: element.get(name)
+                           for name in template.requiredMacros})
             declarations.devices.append(deviceDeclaration(
                 device(element, template.attribute), template.kind, macros))
 

@@ -153,32 +153,43 @@ def test_a_diamond_two_cell_gets_the_diamond_two_rack(d2CellXml):
     """The instance says which of SR-VA's two rack files the cell was built
     from, because the class it calls is the one that names the right heads.
 
-    No macros: the cell quotes none of `$(straight1)`, `$(girder1)` or
-    `$(girder2)`, so the file says only what the XML said and the three heads
-    come from `commonD2Record`'s own defaults."""
+    Its four domains are the cell's own, read off its `<SR-VA.commonD2/>`
+    element and written into the instance."""
     source = generate(parseXml(d2CellXml, cell="99"))
 
-    assert 'commonD2Record("SR99C")\n' in source
+    assert (
+        'commonD2Record("SR99C", girder1="SM", girder2="MS", straight1="S", '
+        'straight2="M")\n'
+    ) in source
 
 
-def test_a_macro_the_cell_quotes_is_written_into_the_instance(d2CellXml, tmp_path):
-    """`commonD2.xml` names its RGA power cycle devices through macros, and a
-    cell may name one itself. The generated file has to carry it, or the
-    instance would quietly build a power cycle line for the wrong head."""
-    quoted = tmp_path / "quoted.xml"
-    quoted.write_text(
-        d2CellXml.read_text().replace(
-            '<SR-VA.commonD2 dom="SR03C"',
-            '<SR-VA.commonD2 dom="SR03C" straight1="X" girder2="ZZ"',
-        )
+def test_the_domains_are_the_cells_own_not_a_default(d2CellXml, tmp_path):
+    """`commonD2.xml` names its RGA power cycle devices through macros that
+    differ in every cell.  Whatever the cell says is what the instance gets,
+    or it would quietly build power cycle lines for another cell's heads."""
+    other = tmp_path / "other.xml"
+    other.write_text(
+        d2CellXml.read_text()
+        .replace('straight1="S"', 'straight1="X"')
+        .replace('girder2="MS"', 'girder2="ZZ"')
     )
 
-    source = generate(parseXml(quoted, cell="99"))
+    source = generate(parseXml(other, cell="99"))
 
-    assert 'commonD2Record("SR99C", girder2="ZZ", straight1="X")' in source
-    # ...and the one it did not quote is left to the default, not written out
-    # as an empty string.
-    assert "girder1=" not in source
+    assert (
+        'commonD2Record("SR99C", girder1="SM", girder2="ZZ", straight1="X", '
+        'straight2="M")'
+    ) in source
+
+
+def test_a_cell_that_leaves_a_domain_out_is_refused(d2CellXml, tmp_path):
+    """SR-VA's builder class requires all four, so a cell without one would
+    not build for real either - and there is no default to simulate it with."""
+    missing = tmp_path / "missing.xml"
+    missing.write_text(d2CellXml.read_text().replace(' straight2="M"', ""))
+
+    with pytest.raises(ValueError, match="straight2"):
+        parseXml(missing, cell="99")
 
 
 def test_the_instance_keeps_the_non_standard_ports(declarations):
